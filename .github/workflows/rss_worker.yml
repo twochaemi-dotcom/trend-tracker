@@ -2,32 +2,39 @@ name: Update RSS Feed
 
 on:
   schedule:
-    - cron: '0 0 * * *' # 매일 자동 실행
+    - cron: '0 0 * * *' # 매일 자동 실행 (UTC 0시 = 한국 오전 9시)
   workflow_dispatch: # 수동 실행 버튼 활성화
+
+permissions:
+  contents: write   # gh-pages 브랜치에 배포하기 위해 필요
+  actions: write    # keepalive(자동 비활성화 방지)에 필요
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
-        
+        uses: actions/checkout@v5
+
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.10'
-          
+
       - name: Install Dependencies
         run: |
-          pip install feedparser rfeed googlenewsdecoder
-          
+          pip install feedparser rfeed googlenewsdecoder "selectolax<1.0"
+
       - name: Run RSS Script
         run: |
           python make_rss.py
-          
+
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: .
           keep_files: true
+
+      - name: Keep workflow alive
+        uses: gautamkrishnar/keepalive-workflow@v2
