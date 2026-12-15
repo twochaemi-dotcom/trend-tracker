@@ -35,7 +35,14 @@ jobs:
           publish_dir: .
           keep_files: true
 
-      - name: Keep workflow alive (record last run on main)
+  keepalive:
+    needs: build            # 배포가 성공한 뒤에만 실행
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v5
+
+      - name: Record last run on main
         run: |
           date -u +"%Y-%m-%d %H:%M:%S UTC" > last_run.txt
           git config user.name "github-actions[bot]"
